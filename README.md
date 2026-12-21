@@ -24,3 +24,7 @@ Supported intent types are `CALL_CONTACT`, `SEND_MESSAGE`, `SEND_WHATSAPP`, `SET
 Conversation messages are saved in `localStorage`. The local parser handles common English, Roman Urdu, Urdu-script, mixed-language, and typo variants. When it cannot confidently classify a request, `aiService.js` sends the original command to Gemini and maps the returned JSON into the same action structure. Sensitive actions remain preview-and-confirm only.
 
 Run `npm test` for the intent parser suite and `npm run build` for the production bundle.
+
+## Privacy and testing
+
+The Gemini SDK loads only when an AI request has a configured key. Browser keys are visible to visitors. Keep shared builds key-free or use a server proxy. Weather queries send the city or approved device coordinates to Open-Meteo. Run `npm test` for offline parser and mocked forecast checks.

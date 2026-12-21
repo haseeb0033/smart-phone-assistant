@@ -1,4 +1,3 @@
-import { GoogleGenAI } from '@google/genai';
 import { detectIntent } from './assistantEngine.js';
 import { resolveContact } from './contacts.js';
 import { getSafeWebsiteByName, normalizeSafeWebsiteUrl } from './safeWebsites.js';
@@ -156,6 +155,7 @@ async function parseWithGemini(input) {
   }
 
   try {
+    const { GoogleGenAI } = await import('@google/genai');
     const ai = new GoogleGenAI({ apiKey });
     const prompt = `${SYSTEM_INSTRUCTION}\n\nUser request: ${input}\n\nReturn only valid JSON and do not include markdown.`;
 

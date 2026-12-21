@@ -60,7 +60,10 @@ export async function getWeather(location = 'here') {
     const data = await response.json();
     const current = data.current;
     const units = data.current_units;
-    if (!current) throw new Error('weather-failed');
+    const fields = ['temperature_2m', 'apparent_temperature', 'relative_humidity_2m', 'wind_speed_10m'];
+    if (fields.some(field => !Number.isFinite(current?.[field]) || !units?.[field])) {
+      throw new Error('weather-failed');
+    }
 
     const condition = WEATHER_CONDITIONS[current.weather_code] || 'current conditions';
     const label = coordinates.label === 'here' ? 'here' : coordinates.label;
