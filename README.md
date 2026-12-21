@@ -1,30 +1,34 @@
 # Smart Phone Assistant
 
-An educational, mobile-first React MVP for a safe personal assistant experience.
+A mobile-first React assistant for English, Urdu and Roman Urdu. Type a request or use voice input, review the proposed action and choose whether to continue.
 
-## Run locally
+<img src="preview.png" width="285" alt="Mobile reminder preview with Confirm and Cancel buttons"> <img src="calendar.png" width="285" alt="Local calendar editor with a date and time picker">
 
-```bash
-npm install
+## Try it in a minute
+
+Use Node.js 22.12+ and open the local address printed by Vite.
+
+```sh
+npm ci
 npm run dev
 ```
 
-Open the local URL shown by Vite on your phone or computer.
+| Try this | What to expect |
+| --- | --- |
+| Remind me tomorrow at 5 pm to buy milk | Confirm, check the title, choose the exact local time and download an iCalendar file. |
+| 8 baje reminder laga do ke class hai | Review a Roman Urdu reminder in the same editor. |
+| Open YouTube | Check the destination before opening it. |
+| Weather in Lahore | Fetch current conditions without sharing device coordinates. |
+
+Open the history icon to search messages on this device. The reset icon clears the conversation. Calendar events last 15 minutes and request a five-minute alert. **Import the downloaded file into your calendar** to schedule it. Notification support depends on the calendar app.
 
 ## How it works
 
-1. `TextInput` accepts typed input or browser speech recognition.
-2. `romanUrduNormalizer.js` creates a matching-friendly Roman Urdu form while retaining the original command for message content.
-3. `assistantEngine.js` determines intent first, then extracts structured parameters and language metadata.
-4. The assistant displays an `ActionCard` preview instead of performing a real phone action.
-5. Confirming records a simulation in the conversation; cancelling records that nothing changed.
+- The local parser normalizes Roman Urdu and tracks follow-up requests. Reminders open an editable form after confirmation.
+- Calls and messages hand off to supported apps. Check the recipient and finish sending in that app. Browser speech support varies.
+- Optional Gemini fallback loads on demand. Unrecognized text may go to Gemini when configured. Never embed a private API key in a public browser build.
+- Chat history stays in localStorage. Anyone with access to that browser profile can read it. Weather uses Open-Meteo and speech recognition may use the browser vendor's servers.
 
-Supported intent types are `CALL_CONTACT`, `SEND_MESSAGE`, `SEND_WHATSAPP`, `SET_REMINDER`, `TRANSLATE`, `EXPLAIN`, `WEATHER`, `OPEN_WEBSITE`, `SEARCH`, and `GENERAL_CHAT`.
+## Verify
 
-Conversation messages are saved in `localStorage`. The local parser handles common English, Roman Urdu, Urdu-script, mixed-language, and typo variants. When it cannot confidently classify a request, `aiService.js` sends the original command to Gemini and maps the returned JSON into the same action structure. Sensitive actions remain preview-and-confirm only.
-
-Run `npm test` for the intent parser suite and `npm run build` for the production bundle.
-
-## Privacy and testing
-
-The Gemini SDK loads only when an AI request has a configured key. Browser keys are visible to visitors. Keep shared builds key-free or use a server proxy. Weather queries send the city or approved device coordinates to Open-Meteo. Run `npm test` for offline parser and mocked forecast checks.
+Run `npm test` for parser, conversation, calendar and mocked forecast tests. Run `npm run build` followed by `npm run preview` to inspect the production bundle.

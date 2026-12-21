@@ -108,3 +108,14 @@ button { cursor: pointer; }
   .chat-window { gap: 24px; padding: 0 10px 25px; }
   .input-dock { padding-left: 10px; padding-right: 10px; }
 }
+
+.tools { color-scheme:dark; width:min(92vw,440px); max-height:80dvh; margin:auto; padding:22px; color:#ebfff7; background:#112522; border:1px solid #34554a; border-radius:24px; overflow-wrap:anywhere }
+.tools::backdrop { background:#030f0cbb; backdrop-filter:blur(5px) }
+.tools h2 { margin:6px 0 24px; font-size:21px }
+.tools input { display:block; width:100%; min-width:0; margin:8px 0 18px; padding:12px; border:1px solid #49675e; border-radius:12px; background:#081613; color:white; font:inherit }
+.tools article { padding:12px 0; border-top:1px solid #365149 }
+.tools small,.tools label { color:#8fe9c7 }
+.tools p { color:#c3d9d2; font-size:14px; line-height:1.5; margin-bottom:18px }
+.tools .confirm-button { width:100%; border:0; border-radius:14px; padding:14px; font:inherit; font-weight:700; cursor:pointer; background:#97efcb; color:#09271e }
+.tools .icon-button { font-size:24px; color:#e3fff2 }
+.chat-window > :last-child { scroll-margin-bottom:145px }

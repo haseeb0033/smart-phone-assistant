@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Bot, Check, RotateCcw, ShieldCheck, Sparkles, X } from 'lucide-react';
-import { detectIntentWithAi, getAiUnavailableMessage, hasGeminiConfig } from './aiService';
+import { detectIntentWithAi, hasGeminiConfig } from './aiService';
 import { getSuggestions, resolveConversationInput } from './assistantEngine';
 import { createConversationContext, updateConversationContext } from './conversationContext';
 import { executeBrowserAction } from './browserActions';
 import { getWeather } from './weatherService';
+import Tools from './components/Tools';
 import Header from './components/Header';
 import ChatWindow from './components/ChatWindow';
 import TextInput from './components/TextInput';
@@ -22,6 +23,7 @@ function createId() {
 }
 
 export default function App() {
+  const [tool, setTool] = useState(null);
   const [messages, setMessages] = useState(() => {
     try {
       const stored = JSON.parse(localStorage.getItem('spa-messages'));
@@ -43,6 +45,12 @@ export default function App() {
     }
   }, [messages]);
 
+  useEffect(() => {
+    if (messages.length > 1) {
+      document.querySelector(".chat-window")?.lastElementChild?.scrollIntoView({ block: "nearest" });
+    }
+  }, [messages]);
+
   async function submitMessage(text) {
     const cleanText = text.trim();
     if (!cleanText) {
@@ -53,7 +61,7 @@ export default function App() {
     }
 
     const now = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    const aiEnabled = hasGeminiConfig();
+
     const followUp = resolveConversationInput(cleanText, conversationContext);
 
     setMessages((current) => [...current, { id: createId(), role: 'user', text: cleanText, time: now }]);
@@ -103,10 +111,6 @@ export default function App() {
 
     setMessages((current) => {
       const next = [...current];
-      if (!aiEnabled) {
-        next.push({ id: createId(), role: 'assistant', text: getAiUnavailableMessage(), time: now, status: 'info' });
-      }
-
       next.push({ id: createId(), role: 'assistant', text: intent.reply, intent, time: now });
       return next;
     });
@@ -120,7 +124,14 @@ export default function App() {
 
   function confirmAction() {
     if (!pendingAction) return;
-    const result = executeBrowserAction(pendingAction);
+    if (pendingAction.type === 'SET_REMINDER') {
+      setTool(pendingAction.details);
+      return;
+    }
+    finishAction(executeBrowserAction(pendingAction));
+  }
+
+  function finishAction(result) {
     setMessages((current) => [...current, {
       id: createId(),
       role: 'assistant',
@@ -151,14 +162,18 @@ export default function App() {
   return (
     <main className="app-shell">
       <div className="app-frame">
-        <Header onClear={clearConversation} />
+        <Header onClear={clearConversation} onHistory={() => setTool('history')} />
+        {tool && <Tools tool={tool} messages={messages} close={() => setTool(null)} complete={() => {
+          setTool(null);
+          finishAction({ status: 'info', message: 'Open reminder.ics in your calendar to finish scheduling.' });
+        }} />}
         <section className="hero-strip" aria-label="Assistant status">
           <div className="hero-icon"><Bot size={22} strokeWidth={2.4} /></div>
           <div className="hero-copy">
-            <p className="eyebrow"><span className={`status-dot ${aiReady ? 'ai-on' : ''}`} /> {aiReady ? 'AI mode live' : 'Fallback mode'}</p>
+            <p className="eyebrow"><span className={`status-dot ${aiReady ? 'ai-on' : ''}`} /> {aiReady ? 'AI mode live' : 'Local commands'}</p>
             <h1>Your day, a little simpler.</h1>
           </div>
-          <div className={`ai-badge ${aiReady ? 'on' : 'off'}`}>{aiReady ? 'AI ON' : 'AI OFF'}</div>
+          <div className={`ai-badge ${aiReady ? 'on' : 'off'}`}>{aiReady ? 'AI ON' : 'ON DEVICE'}</div>
           <Sparkles className="hero-sparkle" size={21} />
         </section>
         <section className="chat-section">

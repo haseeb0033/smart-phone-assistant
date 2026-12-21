@@ -149,6 +149,8 @@ export function parseCommand(input) {
 
   if (/\b(?:remind|reminder|remember|yaad|یاد|reminder laga|یاد دلانا)\b/iu.test(lower)) {
     const reminder = extractReminder(normalized);
+    const task = text.match(/^remind me\b.*?\bto\s+(.+)$/iu);
+    if (task && reminder) reminder.reminder = task[1];
     return reminder
       ? result('SET_REMINDER', 'Set reminder', reminder.time ? `I understood that you want a reminder for ${reminder.time}.` : 'What time should I set this reminder for?', { ...reminder }, { action: 'Set reminder', ...metadata(text, confidenceFor({ action: true, time: Boolean(reminder.time) })) })
       : general('What time should I remind you? Try “remind me tomorrow at 8 AM”.');

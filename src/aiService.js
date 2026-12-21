@@ -188,7 +188,7 @@ export async function detectIntentWithAi(input) {
   }
 
   const localPlan = detectIntent(text);
-  if (localPlan.type === 'WEATHER' || localPlan.details.localOnly || localPlan.details.pending) {
+  if (localPlan.type === 'SET_REMINDER' || localPlan.type === 'WEATHER' || localPlan.details.localOnly || localPlan.details.pending) {
     return localPlan;
   }
 

@@ -82,9 +82,6 @@ export function executeBrowserAction(action) {
     return { status: 'opened', message: `Opening ${websiteName(url)}.` };
   }
 
-  if (action?.type === 'SET_REMINDER') {
-    return { status: 'info', message: 'Browser reminders are not available yet. A future Android app can schedule this reminder.' };
-  }
 
   return { status: 'info', message: 'This action is planned but does not have a browser action available yet.' };
 }
